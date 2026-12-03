@@ -26,6 +26,8 @@ TABLAS_SIN_BORRADO = {
     "triajes": "trg_triajes_sin_borrado",
     "atencion_diagnosticos": "trg_diagnosticos_sin_borrado",
     "prescripciones": "trg_prescripciones_sin_borrado",
+    "ordenes_examen": "trg_ordenes_sin_borrado",
+    "resultados": "trg_resultados_sin_borrado",
 }
 
 FUNCION_IMPEDIR_BORRADO = """

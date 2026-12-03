@@ -16,6 +16,7 @@ from backend.modulos.hce.schemas import (
     TriajeCrear,
     UrgenciaCrear,
 )
+from backend.modulos.laboratorio import service as laboratorio
 from backend.modulos.seguridad import service as seguridad
 from backend.modulos.seguridad.dependencias import Contexto, contexto_actual, requiere_roles
 
@@ -141,7 +142,7 @@ def iniciar_consulta(
 @router.post(
     "/atenciones/{id_atencion}/finalizar",
     response_model=AtencionSalida,
-    summary="Registrar diagnóstico CIE-10 y receta, y cerrar la atención (HU04)",
+    summary="Registrar diagnóstico, receta y órdenes de examen, y cerrar la atención (HU04, HU09)",
     responses={
         409: {"description": "Atención ya cerrada o posible alergia sin confirmar"},
         422: {"description": "Falta un diagnóstico CIE-10 válido"},
@@ -154,7 +155,10 @@ def finalizar_atencion(
     db: Session = Depends(get_db),
 ):
     medico = composicion.medico_actual(db, ctx)
-    atencion = hce.finalizar_atencion(db, ctx, id_atencion, medico.id_medico, datos.model_dump())
+    contenido = datos.model_dump()
+    laboratorio.validar_examenes(db, contenido["ordenes"])
+    atencion = hce.finalizar_atencion(db, ctx, id_atencion, medico.id_medico, contenido)
+    laboratorio.crear_ordenes(db, ctx, id_atencion, contenido["ordenes"])
     if atencion.id_cita is not None:
         agenda.marcar_atendida(db, ctx, atencion.id_cita)
     db.commit()
