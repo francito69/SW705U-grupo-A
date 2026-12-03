@@ -11,6 +11,9 @@ import type {
   CuentasDemo,
   Disponibilidad,
   Especialidad,
+  EstadoOrden,
+  Examen,
+  Orden,
   EstadoCita,
   FinalizarAtencion,
   HistoriaClinica,
@@ -114,4 +117,19 @@ export const notificaciones = {
     ),
   procesar: () =>
     datos(api.post<{ procesadas: number; enviadas: number; reintentos: number; fallidas: number }>("/notificaciones/procesar")),
+};
+
+export const laboratorio = {
+  examenes: () => datos(api.get<Examen[]>("/laboratorio/examenes")),
+  ordenes: (estado?: EstadoOrden) => datos(api.get<Orden[]>("/laboratorio/ordenes", { params: { estado } })),
+  tomarMuestra: (id: number) => datos(api.post<Orden>(`/laboratorio/ordenes/${id}/tomar-muestra`)),
+  resultado: (id: number, cuerpo: FormData) => datos(api.post<Orden>(`/laboratorio/ordenes/${id}/resultado`, cuerpo)),
+  descargar: async (id: number, codigo: string) => {
+    const { data } = await api.get<Blob>(`/laboratorio/ordenes/${id}/resultado/archivo`, { responseType: "blob" });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(data);
+    enlace.download = `${codigo}.${data.type === "image/jpeg" ? "jpg" : "pdf"}`;
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+  },
 };
