@@ -38,9 +38,8 @@ def listar_ordenes(
     ctx: Contexto = Depends(CONSULTA),
     db: Session = Depends(get_db),
 ):
-    ordenes = laboratorio.listar_ordenes(db, estado, limite)
-    medico = composicion.medico_actual(db, ctx) if ctx.rol == "MEDICO" else None
-    return composicion.ordenes_salida(db, ordenes, id_medico=medico.id_medico if medico else None)
+    id_medico = composicion.medico_actual(db, ctx).id_medico if ctx.rol == "MEDICO" else None
+    return composicion.ordenes_salida(db, laboratorio.listar_ordenes(db, estado, limite, id_medico))
 
 
 @router.post(
