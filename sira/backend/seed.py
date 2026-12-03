@@ -26,6 +26,8 @@ from backend.modulos.hce.models import (
     Prescripcion,
     Triaje,
 )
+from backend.modulos.laboratorio import almacen
+from backend.modulos.laboratorio.models import OrdenExamen, Resultado
 from backend.modulos.notificaciones.models import OutboxNotificacion
 from backend.modulos.seguridad.models import Rol, Usuario
 from backend.modulos.seguridad.service import hash_password
@@ -144,6 +146,7 @@ CUENTAS_DEMO = (
     ("med.aramos", "MEDICO", "Medicina General · Dr. Alberto Ramos"),
     ("med.jvaldivia", "MEDICO", "Pediatría · Dr. Jorge Valdivia"),
     ("med.cmendoza", "MEDICO", "Cardiología · Dr. Carlos Mendoza"),
+    ("lab.jhuaman", "LABORATORIO", "Laboratorio: órdenes y resultados"),
     ("ger.rmedina", "GERENCIA", "Dirección médica: anulaciones y bitácora"),
     ("admin.sira", "ADMINISTRADOR", "Bitácora y notificaciones"),
     ("caja.evargas", "CAJA", "Caja (sin acceso a la HCE)"),
@@ -670,12 +673,58 @@ def _bitacora_script(d: _Demo) -> None:
         )
 
 
+# PDF mínimo ficticio para el resultado de demostración.
+PDF_DEMO = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
+
+
+def _laboratorio_demo(d: _Demo) -> None:
+    atenciones = list(
+        d.db.scalars(
+            select(Atencion)
+            .where(Atencion.estado == "FINALIZADA", Atencion.anulado.is_(False))
+            .order_by(Atencion.id_atencion)
+            .limit(3)
+        )
+    )
+    servicios = {s.codigo_servicio: s.id_servicio for s in d.db.scalars(select(ServicioMedico))}
+    pedidos = (
+        ("LAB-HEM-01", "COMPLETADO", None),
+        ("LAB-LIP-01", "SOLICITADO", "Ayuno de 12 horas"),
+        ("LAB-GLU-01", "EN_PROCESO", "Ayuno de 8 horas"),
+    )
+    for numero, (atencion, (codigo, estado, indicaciones)) in enumerate(zip(atenciones, pedidos), start=1):
+        orden = OrdenExamen(
+            codigo_orden=f"ORD-DEMO-{numero:05d}",
+            id_atencion=atencion.id_atencion,
+            id_servicio=servicios[codigo],
+            indicaciones_clinicas=indicaciones,
+            estado=estado,
+            fecha_solicitud=atencion.fecha,
+        )
+        d.db.add(orden)
+        d.db.flush()
+        if estado == "COMPLETADO":
+            ruta, huella = almacen.guardar(orden.codigo_orden, PDF_DEMO)
+            d.db.add(
+                Resultado(
+                    id_orden=orden.id_orden,
+                    informe_diagnostico="Hemograma dentro de los valores de referencia (dato ficticio).",
+                    ruta_archivo_privado=ruta,
+                    hash_archivo=huella,
+                    fecha_toma_muestra=atencion.fecha + timedelta(hours=1),
+                    fecha_resultado=atencion.fecha + timedelta(hours=3),
+                    id_validador=d.u("lab.jhuaman"),
+                )
+            )
+
+
 def sembrar_demo(db: Session) -> None:
     if db.scalars(select(Usuario)).first() is not None:
         return
     demo = _Demo(db)
     _historico_script(demo)
     _agenda_actual(demo)
+    _laboratorio_demo(demo)
     _bitacora_script(demo)
     db.commit()
 

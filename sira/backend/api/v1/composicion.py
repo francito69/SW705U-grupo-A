@@ -25,10 +25,14 @@ from backend.modulos.hce.schemas import (
     ConvenioResumen,
     DiagnosticoSalida,
     MedicoResumen,
+    OrdenDeAtencion,
     PacienteSalida,
     PrescripcionSalida,
     TriajeSalida,
 )
+from backend.modulos.laboratorio import service as laboratorio
+from backend.modulos.laboratorio.models import OrdenExamen
+from backend.modulos.laboratorio.schemas import OrdenSalida, ResultadoSalida
 
 ORDEN_DIAGNOSTICO = {"PRINCIPAL": 0, "SECUNDARIO": 1, "PRESUNTIVO": 2}
 
@@ -103,6 +107,8 @@ def atenciones_resumen(db: Session, atenciones: list[Atencion]) -> list[Atencion
 
 def atenciones_salida(db: Session, atenciones: list[Atencion]) -> list[AtencionSalida]:
     medicos = agenda.medicos_por_ids(db, {a.id_medico for a in atenciones})
+    ordenes = laboratorio.ordenes_por_atenciones(db, {a.id_atencion for a in atenciones})
+    servicios = laboratorio.servicios_por_ids(db, {o.id_servicio for lista in ordenes.values() for o in lista})
     salida = []
     for atencion in atenciones:
         diagnosticos = sorted(atencion.diagnosticos, key=lambda d: ORDEN_DIAGNOSTICO.get(d.tipo, 9))
@@ -123,6 +129,16 @@ def atenciones_salida(db: Session, atenciones: list[Atencion]) -> list[AtencionS
                     for d in diagnosticos
                 ],
                 prescripciones=[PrescripcionSalida.model_validate(p) for p in atencion.prescripciones],
+                ordenes=[
+                    OrdenDeAtencion(
+                        id_orden=o.id_orden,
+                        codigo_orden=o.codigo_orden,
+                        examen=servicios[o.id_servicio].nombre_servicio,
+                        estado=o.estado,
+                        informe_diagnostico=o.resultado.informe_diagnostico if o.resultado else None,
+                    )
+                    for o in ordenes.get(atencion.id_atencion, [])
+                ],
             )
         )
     return salida
@@ -199,3 +215,52 @@ def citas_salida(db: Session, citas: list[Cita], clinico: bool) -> list[CitaSali
 
 def cita_salida(db: Session, cita: Cita, clinico: bool) -> CitaSalida:
     return citas_salida(db, [cita], clinico)[0]
+
+
+def _resultado_salida(orden: OrdenExamen) -> ResultadoSalida | None:
+    resultado = orden.resultado
+    if resultado is None:
+        return None
+    horas = laboratorio.horas_respuesta(resultado)
+    return ResultadoSalida(
+        informe_diagnostico=resultado.informe_diagnostico,
+        fecha_toma_muestra=resultado.fecha_toma_muestra,
+        fecha_resultado=resultado.fecha_resultado,
+        horas_respuesta=horas,
+        dentro_de_plazo=horas <= laboratorio.HORAS_OBJETIVO,
+    )
+
+
+def ordenes_salida(db: Session, ordenes: list[OrdenExamen], id_medico: int | None = None) -> list[OrdenSalida]:
+    atenciones = {i: hce.obtener_atencion(db, i) for i in {o.id_atencion for o in ordenes}}
+    visibles = [
+        o
+        for o in ordenes
+        if not atenciones[o.id_atencion].anulado
+        and (id_medico is None or atenciones[o.id_atencion].id_medico == id_medico)
+    ]
+    medicos = agenda.medicos_por_ids(db, {a.id_medico for a in atenciones.values()})
+    servicios = laboratorio.servicios_por_ids(db, {o.id_servicio for o in visibles})
+    salida = []
+    for orden in visibles:
+        atencion = atenciones[orden.id_atencion]
+        servicio = servicios[orden.id_servicio]
+        salida.append(
+            OrdenSalida(
+                id_orden=orden.id_orden,
+                codigo_orden=orden.codigo_orden,
+                id_atencion=orden.id_atencion,
+                id_paciente=atencion.id_paciente,
+                paciente=atencion.paciente.nombre_completo,
+                documento=atencion.paciente.numero_documento,
+                medico=medicos[atencion.id_medico].nombre_completo,
+                codigo_servicio=servicio.codigo_servicio,
+                examen=servicio.nombre_servicio,
+                tipo_servicio=servicio.tipo_servicio,
+                indicaciones_clinicas=orden.indicaciones_clinicas,
+                estado=orden.estado,
+                fecha_solicitud=orden.fecha_solicitud,
+                resultado=_resultado_salida(orden),
+            )
+        )
+    return salida

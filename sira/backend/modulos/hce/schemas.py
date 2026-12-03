@@ -215,12 +215,23 @@ class PrescripcionEntrada(BaseModel):
         return _texto(valor) or ""
 
 
+class OrdenEntrada(BaseModel):
+    codigo_servicio: str = Field(min_length=3, max_length=20)
+    indicaciones_clinicas: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("indicaciones_clinicas", mode="before")
+    @classmethod
+    def _limpiar(cls, valor):
+        return _texto(valor)
+
+
 class FinalizarAtencion(BaseModel):
     motivo_consulta: str = Field(min_length=3, max_length=2000)
     anamnesis: str | None = Field(default=None, max_length=5000)
     indicaciones: str | None = Field(default=None, max_length=3000)
     diagnosticos: list[DiagnosticoEntrada]
     prescripciones: list[PrescripcionEntrada] = []
+    ordenes: list[OrdenEntrada] = Field(default=[], max_length=10, description="Exámenes auxiliares (HU09)")
     confirmar_alergias: bool = Field(
         default=False, description="El médico revisó la advertencia de alergia y confirma la receta"
     )
@@ -297,6 +308,14 @@ class AtencionResumen(BaseModel):
     anulado_en: datetime | None
 
 
+class OrdenDeAtencion(BaseModel):
+    id_orden: int
+    codigo_orden: str
+    examen: str
+    estado: str
+    informe_diagnostico: str | None
+
+
 class AtencionSalida(AtencionResumen):
     creado_en: datetime
     inicio_consulta: datetime | None
@@ -307,6 +326,7 @@ class AtencionSalida(AtencionResumen):
     triaje: TriajeSalida | None
     diagnosticos: list[DiagnosticoSalida]
     prescripciones: list[PrescripcionSalida]
+    ordenes: list[OrdenDeAtencion] = []
 
 
 class HistoriaClinica(BaseModel):

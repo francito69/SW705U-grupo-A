@@ -63,3 +63,5 @@ target/
 htmlcov/
 .pytest_cache/
 .ruff_cache/
+# Archivos privados de resultados (HU10)
+archivos_privados/

@@ -1,4 +1,5 @@
 import os
+import tempfile
 from datetime import date, datetime, time, timedelta
 
 import pytest
@@ -16,6 +17,7 @@ def pytest_configure(config):
     os.environ["SIRA_BCRYPT_RONDAS"] = "4"
     os.environ["SIRA_SECRET_KEY"] = CLAVE_PRUEBAS
     os.environ["SIRA_MODO_DEMO"] = "1"
+    os.environ["SIRA_ARCHIVOS_DIR"] = tempfile.mkdtemp(prefix="sira-pruebas-")
 
 
 @pytest.fixture

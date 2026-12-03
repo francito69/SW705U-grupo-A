@@ -30,6 +30,7 @@ class Configuracion:
     worker_segundos: int
     modo_demo: bool
     cors_origenes: tuple[str, ...]
+    archivos_dir: str
 
 
 def cargar() -> Configuracion:
@@ -42,6 +43,7 @@ def cargar() -> Configuracion:
         worker_segundos=_entero("SIRA_WORKER_SEGUNDOS", 60),
         modo_demo=_booleano("SIRA_MODO_DEMO", True),
         cors_origenes=tuple(o.strip() for o in origenes.split(",") if o.strip()),
+        archivos_dir=os.getenv("SIRA_ARCHIVOS_DIR") or "archivos_privados",
     )
 
 
