@@ -60,7 +60,7 @@ Desarrollar e implementar la plataforma web **SIRA** para centralizar la gestió
 .
 ├── .github/workflows/ci.yml   # ruff + pytest con cobertura en cada pull request
 ├── sira/
-│   ├── backend/               # API REST FastAPI (seguridad, auditoria, hce, agenda, convenios, notificaciones)
+│   ├── backend/               # API REST FastAPI (seguridad, auditoria, hce, agenda, laboratorio, convenios, notificaciones)
 │   ├── frontend/              # aplicación web React + TypeScript + Vite
 │   ├── database/              # scripts SQL (01-esquema, 02-datos-prueba, 03-verificacion)
 │   ├── tests/                 # pruebas con pytest
@@ -102,5 +102,17 @@ cd sira/frontend
 npm install
 npm run dev
 ```
+
+Abra http://localhost:5173 con la API en ejecución.
+
+### Demostración en un contenedor
+
+```bash
+cd sira
+docker build -t sira-demo .
+docker run --rm -p 8000:8000 sira-demo   # aplicación en http://localhost:8000
+```
+
+`render.yaml` describe el mismo contenedor como servicio de demostración en Render. La base de datos de la demostración se reinicia en cada despliegue.
 
 Las cuentas de demostración se listan en `GET /api/v1/auth/demo`. Todos los datos son ficticios.
