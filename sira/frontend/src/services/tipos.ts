@@ -246,6 +246,7 @@ export interface Atencion extends AtencionResumen {
   triaje: Triaje | null;
   diagnosticos: Diagnostico[];
   prescripciones: Prescripcion[];
+  ordenes: OrdenDeAtencion[];
 }
 
 export interface HistoriaClinica {
@@ -273,6 +274,7 @@ export interface FinalizarAtencion {
   indicaciones: string | null;
   diagnosticos: { codigo_cie10: string; tipo: TipoDiagnostico }[];
   prescripciones: Omit<Prescripcion, "id_prescripcion">[];
+  ordenes: { codigo_servicio: string; indicaciones_clinicas: string | null }[];
   confirmar_alergias: boolean;
 }
 
@@ -304,4 +306,43 @@ export interface Notificacion {
   error_detalle: string | null;
   procesado_en: string | null;
   creado_en: string;
+}
+
+export type EstadoOrden = "SOLICITADO" | "EN_PROCESO" | "COMPLETADO" | "ANULADO";
+
+export interface OrdenDeAtencion {
+  id_orden: number;
+  codigo_orden: string;
+  examen: string;
+  estado: EstadoOrden;
+  informe_diagnostico: string | null;
+}
+
+export interface Examen {
+  codigo_servicio: string;
+  nombre_servicio: string;
+  tipo_servicio: "LABORATORIO" | "IMAGENES";
+}
+
+export interface Orden {
+  id_orden: number;
+  codigo_orden: string;
+  id_atencion: number;
+  id_paciente: number;
+  paciente: string;
+  documento: string;
+  medico: string;
+  codigo_servicio: string;
+  examen: string;
+  tipo_servicio: string;
+  indicaciones_clinicas: string | null;
+  estado: EstadoOrden;
+  fecha_solicitud: string;
+  resultado: {
+    informe_diagnostico: string;
+    fecha_toma_muestra: string;
+    fecha_resultado: string;
+    horas_respuesta: number;
+    dentro_de_plazo: boolean;
+  } | null;
 }
