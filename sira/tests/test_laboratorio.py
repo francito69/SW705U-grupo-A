@@ -1,6 +1,6 @@
 """HU09 órdenes de examen y HU10 carga de resultados."""
 
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 import pytest
 
@@ -12,8 +12,8 @@ PDF = b"%PDF-1.4\nresultado ficticio\n%%EOF\n"
 MEDICO, LAB = "med.cmendoza", "lab.jhuaman"
 
 
-def _urgencia(client, login) -> int:
-    medico = client.get("/api/v1/auth/me", headers=login(MEDICO)).json()["medico"]["id_medico"]
+def _urgencia(client, login, usuario=MEDICO) -> int:
+    medico = client.get("/api/v1/auth/me", headers=login(usuario)).json()["medico"]["id_medico"]
     paciente = client.get("/api/v1/pacientes", params={"q": "45892014"}, headers=login("enf.rpaz")).json()[0]
     signos = {"presion_sistolica": 120, "presion_diastolica": 80, "temperatura": 36.8,
               "frecuencia_cardiaca": 75, "peso": 60, "talla": 1.6}
@@ -23,14 +23,14 @@ def _urgencia(client, login) -> int:
     return respuesta.json()["id_atencion"]
 
 
-def _finalizar(client, login, id_atencion, ordenes):
-    return client.post(f"/api/v1/atenciones/{id_atencion}/finalizar", headers=login(MEDICO), json={
+def _finalizar(client, login, id_atencion, ordenes, usuario=MEDICO):
+    return client.post(f"/api/v1/atenciones/{id_atencion}/finalizar", headers=login(usuario), json={
         "motivo_consulta": "Control general", "diagnosticos": [{"codigo_cie10": "I10"}], "ordenes": ordenes})
 
 
-def _orden(client, login) -> dict:
-    atencion = _finalizar(client, login, _urgencia(client, login),
-                          [{"codigo_servicio": "LAB-HEM-01", "indicaciones_clinicas": "Ayuno de 8 horas"}])
+def _orden(client, login, usuario=MEDICO) -> dict:
+    atencion = _finalizar(client, login, _urgencia(client, login, usuario),
+                          [{"codigo_servicio": "LAB-HEM-01", "indicaciones_clinicas": "Ayuno de 8 horas"}], usuario)
     assert atencion.status_code == 200, atencion.text
     return atencion.json()["ordenes"][0]
 
@@ -163,3 +163,28 @@ def test_archivo_alterado_no_se_entrega(client, login):
     assert client.get(url, headers=login(LAB)).status_code == 422
     ruta.unlink()
     assert client.get(url, headers=login(LAB)).status_code == 404
+
+
+def test_el_limite_de_la_bandeja_se_aplica_a_las_ordenes_del_medico(client, login):
+    propia = _orden(client, login)
+    _orden(client, login, "med.psoto")
+    bandeja = client.get("/api/v1/laboratorio/ordenes", params={"limite": 1}, headers=login(MEDICO)).json()
+    assert [o["id_orden"] for o in bandeja] == [propia["id_orden"]]
+
+
+def test_la_toma_de_muestra_con_zona_horaria_se_convierte_a_hora_de_lima(client, login):
+    orden = _orden(client, login)
+    _tomar(client, login, orden["id_orden"])
+    ahora = tiempo.ahora()
+    en_utc = ahora.replace(tzinfo=tiempo.ZONA_LIMA).astimezone(timezone.utc)
+    respuesta = _subir(client, login, orden["id_orden"], toma=en_utc)
+    assert respuesta.status_code == 201, respuesta.text
+    assert respuesta.json()["resultado"]["fecha_toma_muestra"] == ahora.isoformat()
+
+
+def test_otro_medico_descarga_el_resultado_desde_la_historia_unificada(client, login):
+    orden = _orden(client, login)
+    _tomar(client, login, orden["id_orden"])
+    _subir(client, login, orden["id_orden"])
+    url = f"/api/v1/laboratorio/ordenes/{orden['id_orden']}/resultado/archivo"
+    assert client.get(url, headers=login("med.psoto")).status_code == 200

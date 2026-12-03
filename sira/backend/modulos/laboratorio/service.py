@@ -10,6 +10,7 @@ from backend.core import tiempo
 from backend.core.errores import Conflicto, NoEncontrado, ReglaNegocio
 from backend.modulos.auditoria import service as auditoria
 from backend.modulos.convenios.models import ServicioMedico
+from backend.modulos.hce.models import Atencion
 
 from . import almacen
 from .models import OrdenExamen, Resultado
@@ -69,8 +70,17 @@ def obtener_orden(db: Session, id_orden: int) -> OrdenExamen:
     return orden
 
 
-def listar_ordenes(db: Session, estado: str | None = None, limite: int = 100) -> list[OrdenExamen]:
-    consulta = select(OrdenExamen).options(selectinload(OrdenExamen.resultado))
+def listar_ordenes(
+    db: Session, estado: str | None = None, limite: int = 100, id_medico: int | None = None
+) -> list[OrdenExamen]:
+    consulta = (
+        select(OrdenExamen)
+        .join(Atencion, Atencion.id_atencion == OrdenExamen.id_atencion)
+        .where(Atencion.anulado.is_(False))
+        .options(selectinload(OrdenExamen.resultado))
+    )
+    if id_medico is not None:
+        consulta = consulta.where(Atencion.id_medico == id_medico)
     if estado:
         consulta = consulta.where(OrdenExamen.estado == estado)
     return list(
@@ -116,6 +126,8 @@ def registrar_resultado(
     if len(informe) < 10:
         raise ReglaNegocio("El informe debe tener al menos 10 caracteres", campo="informe_diagnostico")
     ahora = tiempo.ahora()
+    if fecha_toma_muestra.tzinfo is not None:
+        fecha_toma_muestra = fecha_toma_muestra.astimezone(tiempo.ZONA_LIMA)
     toma = fecha_toma_muestra.replace(tzinfo=None, microsecond=0)
     if toma > ahora:
         raise ReglaNegocio("La toma de muestra no puede ser futura", campo="fecha_toma_muestra")

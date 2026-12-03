@@ -36,6 +36,11 @@ export default function Consulta({ pendiente, onCerrar }: { pendiente: Pendiente
   const [ordenes, setOrdenes] = useState<{ codigo_servicio: string; indicaciones_clinicas: string }[]>([]);
   const [alergia, setAlergia] = useState("");
   const [enviando, setEnviando] = useState(false);
+  // La advertencia de alergia solo vale para la receta que se revisó.
+  function cambiarRecetas(nuevas: (typeof RECETA)[]) {
+    setRecetas(nuevas);
+    setAlergia("");
+  }
   const cie = useQuery({ queryKey: ["cie10", busqueda], queryFn: () => catalogos.cie10(busqueda), enabled: busqueda.length >= 2 });
   const examenes = useQuery({ queryKey: ["examenes"], queryFn: laboratorio.examenes });
 
@@ -132,7 +137,7 @@ export default function Consulta({ pendiente, onCerrar }: { pendiente: Pendiente
         <TituloTarjeta
           titulo="Receta"
           extra={
-            <Boton tamano="sm" icono={Plus} onClick={() => setRecetas([...recetas, { ...RECETA }])}>
+            <Boton tamano="sm" icono={Plus} onClick={() => cambiarRecetas([...recetas, { ...RECETA }])}>
               Medicamento
             </Boton>
           }
@@ -141,9 +146,9 @@ export default function Consulta({ pendiente, onCerrar }: { pendiente: Pendiente
           {recetas.map((r, i) => (
             <div key={i} className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]">
               {(Object.keys(RECETA) as (keyof typeof RECETA)[]).map((k) => (
-                <Entrada key={k} placeholder={k} aria-label={k} value={r[k]} onChange={(e) => setRecetas(recetas.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
+                <Entrada key={k} placeholder={k} aria-label={k} value={r[k]} onChange={(e) => cambiarRecetas(recetas.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
               ))}
-              <Boton variante="fantasma" icono={Trash2} aria-label="Quitar" onClick={() => setRecetas(recetas.filter((_, j) => j !== i))} />
+              <Boton variante="fantasma" icono={Trash2} aria-label="Quitar" onClick={() => cambiarRecetas(recetas.filter((_, j) => j !== i))} />
             </div>
           ))}
         </div>

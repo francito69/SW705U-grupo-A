@@ -231,18 +231,12 @@ def _resultado_salida(orden: OrdenExamen) -> ResultadoSalida | None:
     )
 
 
-def ordenes_salida(db: Session, ordenes: list[OrdenExamen], id_medico: int | None = None) -> list[OrdenSalida]:
+def ordenes_salida(db: Session, ordenes: list[OrdenExamen]) -> list[OrdenSalida]:
     atenciones = {i: hce.obtener_atencion(db, i) for i in {o.id_atencion for o in ordenes}}
-    visibles = [
-        o
-        for o in ordenes
-        if not atenciones[o.id_atencion].anulado
-        and (id_medico is None or atenciones[o.id_atencion].id_medico == id_medico)
-    ]
     medicos = agenda.medicos_por_ids(db, {a.id_medico for a in atenciones.values()})
-    servicios = laboratorio.servicios_por_ids(db, {o.id_servicio for o in visibles})
+    servicios = laboratorio.servicios_por_ids(db, {o.id_servicio for o in ordenes})
     salida = []
-    for orden in visibles:
+    for orden in ordenes:
         atencion = atenciones[orden.id_atencion]
         servicio = servicios[orden.id_servicio]
         salida.append(
