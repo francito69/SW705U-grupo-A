@@ -1,0 +1,53 @@
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --color-sira-950: #062a35;
+  --color-sira-900: #0b3b4c;
+  --color-sira-800: #0f4c5f;
+  --color-sira-700: #14657c;
+  --color-sira-600: #1a7f9a;
+  --color-sira-500: #2a97b4;
+  --color-sira-200: #b9e3ec;
+  --color-sira-100: #d9f0f5;
+  --color-sira-50: #eef8fa;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-slate-100 text-slate-900 antialiased;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sira-500);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .imprimible,
+  .imprimible * {
+    visibility: visible;
+  }
+  .imprimible {
+    position: absolute;
+    inset: 0;
+    box-shadow: none;
+    border: none;
+  }
+  .no-imprimir {
+    display: none !important;
+  }
+}
