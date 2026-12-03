@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: sira-demo
+    runtime: docker
+    plan: free
+    rootDir: sira
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /salud
+    envVars:
+      - key: SIRA_SECRET_KEY
+        generateValue: true
+      - key: SIRA_MODO_DEMO
+        value: "1"
