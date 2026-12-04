@@ -2,16 +2,23 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-  --color-sira-950: #062a35;
-  --color-sira-900: #0b3b4c;
-  --color-sira-800: #0f4c5f;
-  --color-sira-700: #14657c;
-  --color-sira-600: #1a7f9a;
-  --color-sira-500: #2a97b4;
-  --color-sira-200: #b9e3ec;
-  --color-sira-100: #d9f0f5;
-  --color-sira-50: #eef8fa;
+  --font-sans: "Segoe UI", "Inter Variable", ui-sans-serif, system-ui, Roboto, sans-serif;
+  --color-sira-950: #4a0c0e;
+  --color-sira-900: #951919;
+  --color-sira-800: #7c1315;
+  --color-sira-700: #951919;
+  --color-sira-600: #ab2427;
+  --color-sira-500: #bd3a3d;
+  --color-sira-200: #ecc4c4;
+  --color-sira-100: #f6dede;
+  --color-sira-50: #fbefef;
+  --color-crema: #feffed;
+  --color-fondo: #f6f6f4;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
 }
 
 @layer base {
@@ -19,7 +26,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-slate-100 text-slate-900 antialiased;
+    @apply bg-fondo text-slate-900 antialiased;
   }
   input,
   select,

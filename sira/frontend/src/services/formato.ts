@@ -83,3 +83,8 @@ export const ETIQUETA_ROL: Record<string, string> = {
 };
 
 export const TIPO_DOCUMENTO: Record<string, string> = { DNI: "DNI", CE: "C.E.", PASAPORTE: "Pasaporte" };
+
+export function fechaHoraExacta(valor: string): string {
+  const fecha = aFecha(valor);
+  return `${fechaCorta(valor)} ${hora(valor)}:${dos(fecha.getSeconds())}`;
+}

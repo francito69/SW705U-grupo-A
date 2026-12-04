@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from . import atenciones, auth, catalogos, citas, laboratorio, pacientes
+from . import atenciones, auth, catalogos, citas, facturacion, laboratorio, pacientes
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth.router)
@@ -10,6 +10,7 @@ api_router.include_router(pacientes.router)
 api_router.include_router(atenciones.router)
 api_router.include_router(citas.router)
 api_router.include_router(laboratorio.router)
+api_router.include_router(facturacion.router)
 api_router.include_router(catalogos.router_convenios)
 api_router.include_router(catalogos.router_auditoria)
 api_router.include_router(catalogos.router_notificaciones)

@@ -42,9 +42,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SIRA — API de la Clínica San Rafael S.A.C.",
     description="Sistema de Información Clínico-Administrativo (SW705, Grupo A). "
-    "M1 Historia clínica y triaje, M2 Agenda y citas, M3 Laboratorio e imágenes. "
+    "M1 Historia clínica y triaje, M2 Agenda y citas, M3 Laboratorio e imágenes, M4 Facturación. "
     "Solo datos ficticios. Use POST /api/v1/auth/login y el botón Authorize con el token.",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 registrar_manejadores(app)

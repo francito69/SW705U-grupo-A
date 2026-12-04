@@ -93,7 +93,7 @@ def copago_estimado(
 ):
     paciente = hce.obtener_paciente(db, id_paciente)
     medico = agenda.obtener_medico(db, id_medico)
-    codigo = "CON-GEN-01" if medico.especialidad.nombre == "Medicina General" else "CON-ESP-01"
+    codigo = composicion.codigo_consulta(medico)
     estimado = convenios.estimar_copago(db, paciente.id_convenio, codigo, fecha or tiempo.hoy())
     if not estimado:
         raise NoEncontrado("No hay un servicio de consulta configurado para estimar el copago")

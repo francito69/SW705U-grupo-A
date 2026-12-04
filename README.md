@@ -60,7 +60,7 @@ Desarrollar e implementar la plataforma web **SIRA** para centralizar la gestió
 .
 ├── .github/workflows/ci.yml   # ruff + pytest con cobertura en cada pull request
 ├── sira/
-│   ├── backend/               # API REST FastAPI (seguridad, auditoria, hce, agenda, laboratorio, convenios, notificaciones)
+│   ├── backend/               # API REST FastAPI (seguridad, auditoria, hce, agenda, laboratorio, facturacion, convenios, notificaciones)
 │   ├── frontend/              # aplicación web React + TypeScript + Vite
 │   ├── database/              # scripts SQL (01-esquema, 02-datos-prueba, 03-verificacion)
 │   ├── tests/                 # pruebas con pytest

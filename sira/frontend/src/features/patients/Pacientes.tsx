@@ -46,24 +46,23 @@ export default function Pacientes() {
         ) : !lista.data?.length ? (
           <Vacio icono={Users} titulo="Sin resultados" />
         ) : (
-          <Tabla columnas={["Documento", "Paciente", "Edad", "Celular", "Convenio", ""]}>
+          <Tabla columnas={["Tipo de documento", "Número de documento", "Paciente", "Edad", "Celular", "Convenio", ...(usuario?.rol === "MEDICO" ? ["Historia"] : [])]}>
             {lista.data.map((p) => (
               <tr key={p.id_paciente}>
-                <td>
-                  {TIPO_DOCUMENTO[p.tipo_documento]} {p.numero_documento}
-                </td>
+                <td>{TIPO_DOCUMENTO[p.tipo_documento]}</td>
+                <td className="tabular-nums">{p.numero_documento}</td>
                 <td className="font-medium">{p.nombre_completo}</td>
                 <td>{p.edad}</td>
                 <td>{p.telefono}</td>
                 <td>{p.convenio?.nombre_institucion}</td>
-                <td>
-                  {usuario?.rol === "MEDICO" && (
+                {usuario?.rol === "MEDICO" && (
+                  <td>
                     <Link className="inline-flex items-center gap-1 font-semibold text-sira-700" to={`/historia/${p.id_paciente}`}>
                       <FileText className="size-4" />
                       Historia
                     </Link>
-                  )}
-                </td>
+                  </td>
+                )}
               </tr>
             ))}
           </Tabla>

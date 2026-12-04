@@ -2,18 +2,18 @@ import type { ReactNode } from "react";
 
 export function Tabla({ columnas, children }: { columnas: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+    <div className="overflow-x-auto p-3.5">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="bg-slate-100 text-xs uppercase text-slate-600">
           <tr>
             {columnas.map((c) => (
-              <th key={c} className="px-4 py-2.5 font-semibold">
+              <th key={c} className="border border-slate-300 px-3 py-2 font-bold">
                 {c}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top">{children}</tbody>
+        <tbody className="[&_td]:border [&_td]:border-slate-300 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top">{children}</tbody>
       </table>
     </div>
   );
