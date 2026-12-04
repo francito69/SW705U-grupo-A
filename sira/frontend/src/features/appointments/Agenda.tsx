@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Modal } from "../../components/Modal";
 import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, EstadoCitaInsignia, Selector, Tarjeta, TituloTarjeta, Vacio } from "../../components/ui";
 import { hora, hoyISO } from "../../services/formato";
-import { catalogos, citas, pacientes } from "../../services/recursos";
-import type { Cita } from "../../services/tipos";
+import { catalogos, citas } from "../../services/recursos";
+import type { Cita, Paciente } from "../../services/tipos";
+import { SelectorPaciente } from "../common/SelectorPaciente";
 import { Tabla } from "../common/Tabla";
 import { useAccion } from "../common/useAccion";
 
@@ -88,12 +89,10 @@ interface TurnoElegido {
 }
 
 function Reserva({ inicial, onCerrar }: { inicial: string; onCerrar: () => void }) {
-  const [q, setQ] = useState("");
-  const [idPaciente, setIdPaciente] = useState(0);
+  const [paciente, setPaciente] = useState<Paciente | null>(null);
   const [especialidad, setEspecialidad] = useState(0);
   const [fecha, setFecha] = useState(inicial);
   const [turno, setTurno] = useState<TurnoElegido | null>(null);
-  const encontrados = useQuery({ queryKey: ["pacientes", q], queryFn: () => pacientes.buscar({ q, limite: 8 }), enabled: q.length >= 3 });
   const especialidades = useQuery({ queryKey: ["especialidades"], queryFn: catalogos.especialidades });
   const libres = useQuery({
     queryKey: ["disponibilidad", fecha, especialidad],
@@ -103,7 +102,7 @@ function Reserva({ inicial, onCerrar }: { inicial: string; onCerrar: () => void 
   const agendar = useAccion(
     () =>
       citas.agendar({
-        id_paciente: idPaciente,
+        id_paciente: paciente!.id_paciente,
         id_medico: turno!.id_medico,
         id_consultorio: turno!.id_consultorio,
         fecha_hora_inicio: turno!.inicio,
@@ -116,25 +115,9 @@ function Reserva({ inicial, onCerrar }: { inicial: string; onCerrar: () => void 
   return (
     <Modal abierto titulo="Nueva cita" onCerrar={onCerrar} ancho="2xl">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Campo etiqueta="Buscar paciente" ayuda="Escriba al menos 3 caracteres">
-          <Entrada
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setIdPaciente(0);
-            }}
-          />
-        </Campo>
-        <Campo etiqueta="Paciente" requerido>
-          <Selector value={idPaciente} onChange={(e) => setIdPaciente(Number(e.target.value))}>
-            <option value={0}>Seleccione</option>
-            {encontrados.data?.map((p) => (
-              <option key={p.id_paciente} value={p.id_paciente}>
-                {p.numero_documento} · {p.nombre_completo}
-              </option>
-            ))}
-          </Selector>
-        </Campo>
+        <div className="sm:col-span-2">
+          <SelectorPaciente elegido={paciente} onElegir={setPaciente} />
+        </div>
         <Campo etiqueta="Especialidad" requerido>
           <Selector
             value={especialidad}
@@ -188,7 +171,7 @@ function Reserva({ inicial, onCerrar }: { inicial: string; onCerrar: () => void 
           </div>
         </Tarjeta>
       ))}
-      <Boton className="mt-4 w-full" disabled={!idPaciente || !turno} cargando={agendar.isPending} onClick={() => agendar.mutate(undefined)}>
+      <Boton className="mt-4 w-full" disabled={!paciente || !turno} cargando={agendar.isPending} onClick={() => agendar.mutate(undefined)}>
         Confirmar cita
       </Boton>
     </Modal>

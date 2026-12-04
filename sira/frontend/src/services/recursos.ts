@@ -5,6 +5,10 @@ import type {
   AtencionResumen,
   Cie10,
   Cita,
+  Comprobante,
+  CuentaPorCobrar,
+  Liquidacion,
+  PendienteFacturar,
   Consultorio,
   Convenio,
   CopagoEstimado,
@@ -132,4 +136,12 @@ export const laboratorio = {
     enlace.click();
     URL.revokeObjectURL(enlace.href);
   },
+};
+
+export const facturacion = {
+  pendientes: () => datos(api.get<PendienteFacturar[]>("/facturacion/pendientes")),
+  liquidacion: (id: number) => datos(api.get<Liquidacion>(`/facturacion/atenciones/${id}/liquidacion`)),
+  emitir: (id: number) => datos(api.post<Comprobante>(`/facturacion/atenciones/${id}/comprobante`)),
+  comprobantes: () => datos(api.get<Comprobante[]>("/facturacion/comprobantes")),
+  cuentas: () => datos(api.get<CuentaPorCobrar[]>("/facturacion/cuentas-por-cobrar")),
 };

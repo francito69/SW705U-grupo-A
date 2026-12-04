@@ -44,6 +44,10 @@ def medico_actual(db: Session, ctx) -> Medico:
     return medico
 
 
+def codigo_consulta(medico: Medico) -> str:
+    return "CON-GEN-01" if medico.especialidad.nombre == "Medicina General" else "CON-ESP-01"
+
+
 def medico_resumen(medico: Medico | None) -> MedicoResumen | None:
     if medico is None:
         return None

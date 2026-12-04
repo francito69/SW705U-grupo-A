@@ -346,3 +346,52 @@ export interface Orden {
     dentro_de_plazo: boolean;
   } | null;
 }
+
+export interface PendienteFacturar {
+  id_atencion: number;
+  fecha: string;
+  paciente: string;
+  documento: string;
+  medico: string;
+  convenio: string;
+}
+
+export interface Liquidacion {
+  id_atencion: number;
+  fecha: string;
+  paciente: string;
+  documento: string;
+  convenio: string;
+  tipo_convenio: string;
+  lineas: {
+    codigo_servicio: string;
+    servicio: string;
+    precio_unitario: number;
+    monto_cubierto: number;
+    copago: number;
+    tarifario_vigente: boolean;
+  }[];
+  monto_total: number;
+  monto_cubierto: number;
+  copago: number;
+}
+
+export interface Comprobante {
+  id_factura: number;
+  numero_comprobante: string;
+  id_atencion: number;
+  paciente: string;
+  convenio: string;
+  estado: string;
+  fecha_emision: string;
+  monto_total: number;
+  monto_cubierto: number;
+  copago: number;
+}
+
+export interface CuentaPorCobrar {
+  id_convenio: number;
+  convenio: string;
+  comprobantes: number;
+  monto_por_cobrar: number;
+}

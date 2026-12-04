@@ -10,4 +10,5 @@ from .agenda import models as _agenda  # noqa: F401
 from .auditoria import models as _auditoria  # noqa: F401
 from .notificaciones import models as _notificaciones  # noqa: F401
 from .laboratorio import models as _laboratorio  # noqa: F401
+from .facturacion import models as _facturacion  # noqa: F401
 from . import ddl as _ddl  # noqa: F401

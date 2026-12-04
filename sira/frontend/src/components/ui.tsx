@@ -12,7 +12,7 @@ type Variante = "primario" | "secundario" | "fantasma" | "peligro" | "exito";
 
 const VARIANTES: Record<Variante, string> = {
   primario: "bg-sira-900 text-white hover:bg-sira-800 shadow-sm",
-  secundario: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
+  secundario: "bg-white text-slate-700 border border-slate-800 hover:bg-slate-50",
   fantasma: "text-slate-600 hover:bg-slate-100",
   peligro: "bg-white text-red-700 border border-red-300 hover:bg-red-50",
   exito: "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm",
@@ -46,7 +46,7 @@ export function Boton({ variante = "primario", tamano = "md", icono: Icono, carg
 }
 
 export function Tarjeta({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cx("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>{children}</section>;
+  return <section className={cx("rounded-xl border border-slate-800 bg-white", className)}>{children}</section>;
 }
 
 export function TituloTarjeta({ icono: Icono, titulo, extra, className }: { icono?: LucideIcon; titulo: ReactNode; extra?: ReactNode; className?: string }) {
@@ -68,7 +68,7 @@ const TONOS: Record<Tono, string> = {
   exito: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   alerta: "bg-amber-50 text-amber-800 ring-amber-200",
   peligro: "bg-red-50 text-red-700 ring-red-200",
-  info: "bg-sira-50 text-sira-700 ring-sira-200",
+  info: "bg-sky-50 text-sky-800 ring-sky-200",
   oscuro: "bg-sira-900 text-white ring-sira-900",
   violeta: "bg-violet-50 text-violet-700 ring-violet-200",
 };
@@ -98,7 +98,7 @@ export function EstadoCitaInsignia({ estado }: { estado: EstadoCita }) {
 export function Campo({ etiqueta, error, ayuda, children, className, requerido }: { etiqueta: string; error?: string; ayuda?: ReactNode; children: ReactNode; className?: string; requerido?: boolean }) {
   return (
     <label className={cx("block", className)}>
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <span className="mb-1 block text-xs text-slate-600">
         {etiqueta}
         {requerido && <span className="text-red-600"> *</span>}
       </span>
@@ -113,20 +113,20 @@ const BASE_CONTROL =
 
 export const Entrada = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalido?: boolean }>(
   function Entrada({ className, invalido, ...resto }, ref) {
-    return <input ref={ref} className={cx(BASE_CONTROL, "h-10", invalido ? "border-red-400" : "border-slate-300", className)} {...resto} />;
+    return <input ref={ref} className={cx(BASE_CONTROL, "h-10", invalido ? "border-red-400" : "border-slate-800", className)} {...resto} />;
   },
 );
 
 export function Selector({ className, invalido, children, ...resto }: SelectHTMLAttributes<HTMLSelectElement> & { invalido?: boolean }) {
   return (
-    <select className={cx(BASE_CONTROL, "h-10 pr-8", invalido ? "border-red-400" : "border-slate-300", className)} {...resto}>
+    <select className={cx(BASE_CONTROL, "h-10 pr-8", invalido ? "border-red-400" : "border-slate-800", className)} {...resto}>
       {children}
     </select>
   );
 }
 
 export function AreaTexto({ className, invalido, ...resto }: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalido?: boolean }) {
-  return <textarea className={cx(BASE_CONTROL, "min-h-24 py-2 leading-relaxed", invalido ? "border-red-400" : "border-slate-300", className)} {...resto} />;
+  return <textarea className={cx(BASE_CONTROL, "min-h-24 py-2 leading-relaxed", invalido ? "border-red-400" : "border-slate-800", className)} {...resto} />;
 }
 
 export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
