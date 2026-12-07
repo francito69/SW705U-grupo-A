@@ -106,10 +106,6 @@ def test_ac04_anulacion_logica_con_justificacion_y_clave(client, login):
     assert segunda.status_code == 409
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Defecto D4: facturas y factura_detalle no figuran en TABLAS_SIN_BORRADO de ddl.py (RNF-004)",
-)
 def test_ac05_facturacion_emitida_protegida_contra_borrado_fisico(client, login):
     # Dado: una atención finalizada pendiente de facturar con convenio EPS y usuario de caja autenticado
     from backend.database import engine
