@@ -28,6 +28,8 @@ TABLAS_SIN_BORRADO = {
     "prescripciones": "trg_prescripciones_sin_borrado",
     "ordenes_examen": "trg_ordenes_sin_borrado",
     "resultados": "trg_resultados_sin_borrado",
+    "facturas": "trg_facturas_sin_borrado",
+    "factura_detalle": "trg_factura_detalle_sin_borrado",
 }
 
 FUNCION_IMPEDIR_BORRADO = """
