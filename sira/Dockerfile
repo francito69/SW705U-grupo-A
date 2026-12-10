@@ -14,6 +14,6 @@ COPY backend/ backend/
 COPY --from=frontend /web/dist frontend/dist
 RUN useradd --create-home sira && mkdir datos && chown sira datos
 USER sira
-ENV DATABASE_URL=sqlite:////app/datos/sira.db SIRA_ARCHIVOS_DIR=/app/datos/archivos SIRA_MODO_DEMO=1
+ENV APP_VERSION=0.2.0 DATABASE_URL=sqlite:////app/datos/sira.db SIRA_ARCHIVOS_DIR=/app/datos/archivos SIRA_MODO_DEMO=1
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

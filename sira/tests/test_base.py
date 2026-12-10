@@ -7,7 +7,9 @@ def test_salud_responde_ok(client):
     respuesta = client.get("/salud")
 
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"estado": "ok"}
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "ok"
+    assert "version" in cuerpo
 
 
 def test_lista_los_convenios_ficticios(client, login):

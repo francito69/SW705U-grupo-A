@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
@@ -24,6 +25,7 @@ if not _registro.handlers:
     _registro.setLevel(logging.INFO)
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+VERSION = os.getenv("APP_VERSION", "0.2.0")
 
 
 @asynccontextmanager
@@ -44,7 +46,7 @@ app = FastAPI(
     description="Sistema de Información Clínico-Administrativo (SW705, Grupo A). "
     "M1 Historia clínica y triaje, M2 Agenda y citas, M3 Laboratorio e imágenes, M4 Facturación. "
     "Solo datos ficticios. Use POST /api/v1/auth/login y el botón Authorize con el token.",
-    version="0.4.0",
+    version=VERSION,
     lifespan=lifespan,
 )
 registrar_manejadores(app)
@@ -59,7 +61,7 @@ app.include_router(api_router)
 
 @app.get("/salud", tags=["Sistema"], summary="Verificar que la API responde")
 def salud():
-    return {"estado": "ok"}
+    return {"estado": "ok", "version": os.getenv("APP_VERSION", VERSION)}
 
 
 if FRONTEND.is_dir():
