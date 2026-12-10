@@ -395,3 +395,46 @@ export interface CuentaPorCobrar {
   comprobantes: number;
   monto_por_cobrar: number;
 }
+
+export interface TableroGerencial {
+  filtros: { desde: string; hasta: string; especialidades: number[]; convenios: number[]; dias_con_atencion: number };
+  resumen: {
+    citas: number;
+    citas_por_estado: Record<EstadoCita, number>;
+    ocupacion_porcentaje: number | null;
+    espera_promedio_minutos: number | null;
+    inasistencia_porcentaje: number | null;
+    facturado_total: number;
+    comprobantes: number;
+  };
+  ocupacion: {
+    id_consultorio: number;
+    consultorio: string;
+    piso: number;
+    bloques_ocupados: number;
+    bloques_disponibles: number;
+    ocupacion_porcentaje: number | null;
+  }[];
+  especialidades: {
+    id_especialidad: number;
+    especialidad: string;
+    citas: number;
+    atendidas: number;
+    inasistencias: number;
+    citas_con_asistencia: number;
+    inasistencia_porcentaje: number | null;
+    atenciones_con_espera: number;
+    espera_promedio_minutos: number | null;
+  }[];
+  ingresos: {
+    id_convenio: number;
+    convenio: string;
+    tipo_convenio: string;
+    comprobantes: number;
+    monto_cubierto: number;
+    copago: number;
+    total: number;
+  }[];
+  generado_en: string;
+  tiempo_calculo_ms: number;
+}

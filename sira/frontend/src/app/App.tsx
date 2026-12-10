@@ -11,6 +11,7 @@ import Historia from "../features/hce/Historia";
 import Laboratorio from "../features/laboratory/Laboratorio";
 import Notificaciones from "../features/notifications/Notificaciones";
 import Pacientes from "../features/patients/Pacientes";
+import Tablero from "../features/reports/Tablero";
 import Triaje from "../features/triage/Triaje";
 import { ETIQUETA_ROL } from "../services/formato";
 import type { Rol } from "../services/tipos";
@@ -23,6 +24,7 @@ interface Seccion {
 }
 
 const SECCIONES: Seccion[] = [
+  { ruta: "/tablero", texto: "Tablero", roles: ["GERENCIA"], vista: <Tablero /> },
   { ruta: "/pacientes", texto: "Pacientes", roles: ["ADMISION", "MEDICO", "ENFERMERA", "GERENCIA"], vista: <Pacientes /> },
   { ruta: "/agenda", texto: "Agenda", roles: ["ADMISION"], vista: <Agenda /> },
   { ruta: "/triaje", texto: "Triaje", roles: ["ENFERMERA"], vista: <Triaje /> },

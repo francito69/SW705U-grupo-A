@@ -2,6 +2,14 @@
 
 Todas las versiones relevantes del sistema SIRA se documentan en este archivo siguiendo el formato Keep a Changelog y Versionado Semántico.
 
+## [No publicado]
+
+### Agregado
+- **M5 Reportes Gerenciales (HU-13):** Tablero de Gerencia con ocupación por consultorio, tiempo de espera, inasistencia y facturación por convenio, filtrado por fechas, especialidades y convenios (`GET /api/v1/reportes/indicadores`), e índices por fecha en `citas` y `facturas`.
+
+### Cambiado
+- Los importes en soles se muestran con separador de miles en todas las pantallas.
+
 ## [0.2.0] - 2026-12-02
 Incremento del Sprint 2: integración de módulos (M1–M4), recordatorio de citas 24 horas antes (HU-07), pruebas de aceptación y de sistema, corrección de defectos D1–D4 y preparación de despliegue de demostración.
 

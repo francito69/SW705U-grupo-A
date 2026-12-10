@@ -81,6 +81,7 @@ class Cita(Base):
             name="chk_cita_llegada",
         ),
         Index("idx_citas_medico_inicio", "id_medico", "fecha_hora_inicio"),
+        Index("idx_citas_inicio", "fecha_hora_inicio"),
         Index("idx_citas_paciente", "id_paciente"),
     )
 
