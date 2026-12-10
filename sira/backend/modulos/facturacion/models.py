@@ -11,6 +11,7 @@ class Factura(Base):
     __tablename__ = "facturas"
     __table_args__ = (
         CheckConstraint("estado IN ('EMITIDA', 'PAGADA', 'OBSERVADA', 'ANULADA')", name="ck_facturas_estado"),
+        Index("idx_facturas_emision", "fecha_emision"),
     )
 
     id_factura: Mapped[int] = mapped_column(primary_key=True)

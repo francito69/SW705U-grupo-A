@@ -321,11 +321,13 @@ CREATE TABLE bitacora_auditoria (
 CREATE INDEX idx_atenciones_paciente_fecha
     ON atenciones (id_paciente, creado_en DESC) WHERE anulado = FALSE;
 CREATE INDEX idx_citas_medico_inicio      ON citas (id_medico, fecha_hora_inicio);
+CREATE INDEX idx_citas_inicio             ON citas (fecha_hora_inicio);
 CREATE INDEX idx_citas_paciente           ON citas (id_paciente);
 CREATE INDEX idx_prescripciones_atencion  ON prescripciones (id_atencion);
 CREATE INDEX idx_ordenes_atencion         ON ordenes_examen (id_atencion);
 CREATE INDEX idx_ordenes_estado           ON ordenes_examen (estado, fecha_solicitud);
 CREATE INDEX idx_detalle_factura          ON factura_detalle (id_factura);
+CREATE INDEX idx_facturas_emision         ON facturas (fecha_emision);
 CREATE INDEX idx_outbox_pendientes
     ON outbox_notificaciones (programado_para) WHERE estado = 'PENDIENTE';
 CREATE INDEX idx_auditoria_usuario_fecha  ON bitacora_auditoria (id_usuario, fecha_hora DESC);

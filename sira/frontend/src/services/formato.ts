@@ -60,7 +60,11 @@ export function minutosDesde(valor: string | null | undefined): number | null {
 }
 
 export function soles(monto: number): string {
-  return `S/ ${monto.toFixed(2)}`;
+  return `S/ ${monto.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function cantidad(numero: number, singular: string, plural: string): string {
+  return `${numero.toLocaleString("es-PE")} ${numero === 1 ? singular : plural}`;
 }
 
 export function iniciales(nombre: string): string {

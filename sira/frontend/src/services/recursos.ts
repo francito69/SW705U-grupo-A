@@ -26,6 +26,7 @@ import type {
   Paciente,
   RegistroAuditoria,
   SignosVitales,
+  TableroGerencial,
   TipoDocumento,
   TokenSalida,
   UsuarioSesion,
@@ -144,4 +145,17 @@ export const facturacion = {
   emitir: (id: number) => datos(api.post<Comprobante>(`/facturacion/atenciones/${id}/comprobante`)),
   comprobantes: () => datos(api.get<Comprobante[]>("/facturacion/comprobantes")),
   cuentas: () => datos(api.get<CuentaPorCobrar[]>("/facturacion/cuentas-por-cobrar")),
+};
+
+export interface FiltroTablero {
+  desde: string;
+  hasta: string;
+  especialidades: number[];
+  convenios: number[];
+}
+
+export const reportes = {
+  // indexes: null repite el parámetro (a=1&a=2), el formato de listas que espera FastAPI.
+  indicadores: (params: FiltroTablero) =>
+    datos(api.get<TableroGerencial>("/reportes/indicadores", { params, paramsSerializer: { indexes: null } })),
 };
