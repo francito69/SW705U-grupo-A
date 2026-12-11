@@ -10,6 +10,8 @@ export default defineConfig({
     proxy: {
       "/api": "http://127.0.0.1:8000",
       "/salud": "http://127.0.0.1:8000",
+      // Abre el portal en /paciente, igual que el servidor.
+      "^/paciente/?$": { target: "http://127.0.0.1:8000", bypass: () => "/paciente/index.html" },
     },
   },
 });

@@ -72,6 +72,8 @@ if FRONTEND.is_dir():
         if ruta.startswith(("api/", "docs", "redoc", "openapi.json")):
             raise HTTPException(status_code=404, detail="Recurso no encontrado")
         archivo = FRONTEND / ruta
+        if ruta and archivo.is_dir():
+            archivo = archivo / "index.html"
         if ruta and archivo.is_file() and FRONTEND in archivo.resolve().parents:
             return FileResponse(archivo)
         return FileResponse(FRONTEND / "index.html")

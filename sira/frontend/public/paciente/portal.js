@@ -1,6 +1,7 @@
 ﻿"use strict";
 
 const raiz = document.querySelector("#portal");
+const RUTA = "/paciente";
 const CLAVE_SESION = "sira.portal.token";
 const PAGINAS = {
   inicio: "Inicio",
@@ -22,7 +23,7 @@ const ESTADOS = {
 const DOCUMENTOS = { DNI: "DNI", CE: "Carné de extranjería", PASAPORTE: "Pasaporte" };
 const PORTADAS = [
   {
-    imagen: "images/consulta-medica.webp",
+    imagen: "/paciente/images/consulta-medica.webp",
     alt: "Profesional de salud durante una consulta",
     titulo: "Cuidamos de ti en cada etapa de tu vida.",
     texto: "Atención médica cercana para ti y tu familia.",
@@ -30,7 +31,7 @@ const PORTADAS = [
     destino: 'data-pagina="reservar"',
   },
   {
-    imagen: "images/atencion-paciente.webp",
+    imagen: "/paciente/images/atencion-paciente.webp",
     alt: "Profesional de salud atendiendo a una paciente",
     titulo: "Tu salud merece una atención cercana.",
     texto: "Encuentra el servicio que necesitas en Clínica San Rafael.",
@@ -138,13 +139,13 @@ function cabecera() {
     : token() || estado.pagina !== "inicio"
       ? ""
       : `<button class="btn sm" id="ingresar" data-pagina="citas">Ingresar</button>`;
-  return `<header class="top"><a class="brand" href="#inicio" data-pagina="inicio" aria-label="SIRA · Clínica San Rafael"><img src="../logo-sira-rojo.png" alt="SIRA"></a><div class="sesion">${sesion}</div></header>`;
+  return `<header class="top"><a class="brand" href="${RUTA}" data-pagina="inicio" aria-label="SIRA · Clínica San Rafael"><img src="/logo-sira-rojo.png" alt="SIRA"></a><div class="sesion">${sesion}</div></header>`;
 }
 
 function menu() {
   const enlaces = Object.entries(PAGINAS).map(
     ([clave, texto]) =>
-      `<a href="#${clave}" id="nav-${clave}" class="nav ${estado.pagina === clave ? "active" : ""}" ${estado.pagina === clave ? 'aria-current="page"' : ""} data-pagina="${clave}">${texto}</a>`,
+      `<a href="${direccion(clave)}" id="nav-${clave}" class="nav ${estado.pagina === clave ? "active" : ""}" ${estado.pagina === clave ? 'aria-current="page"' : ""} data-pagina="${clave}">${texto}</a>`,
   );
   return `<aside class="side">${enlaces.join("")}<div class="sidefoot">Ayuda<br><b>(01) 555 0180</b></div></aside>`;
 }
@@ -175,7 +176,7 @@ function inicio() {
   return `${portada()}
   <section class="landing-actions"><h2>¿Qué quieres hacer hoy?</h2><button class="action-link primary-action" data-pagina="reservar">Sacar una cita <span>→</span></button><button class="action-link" data-seccion="servicios">Servicios</button><button class="action-link" data-pagina="resultados">Mis resultados</button><button class="action-link" data-pagina="historial">Mi historial</button></section>
   <section class="landing-services" id="servicios"><div class="section-heading"><h2>Atención para cuidar de ti y tu familia.</h2></div><div class="service-row">${servicio("reservar", "Agenda tu cita", "Elige especialidad y horario")}${servicio("resultados", "Revisa tus resultados", "Consulta tus informes")}${servicio("historial", "Consulta tu historial", "Revisa tus atenciones")}</div></section>
-  <section class="doctor-feature"><div class="doctor-feature-photo"><img src="images/doctora-recorte.webp" alt="Médica de Clínica San Rafael" loading="lazy"></div><div class="doctor-feature-copy"><p class="landing-eyebrow">ATENCIÓN MÉDICA</p><h2>Atención de confianza, cerca de ti.</h2><p>Encuentra la especialidad que necesitas y reserva tu consulta.</p><button class="btn primary landing-cta" data-pagina="reservar">Sacar una cita <span aria-hidden="true">→</span></button></div></section>`;
+  <section class="doctor-feature"><div class="doctor-feature-photo"><img src="/paciente/images/doctora-recorte.webp" alt="Médica de Clínica San Rafael" loading="lazy"></div><div class="doctor-feature-copy"><p class="landing-eyebrow">ATENCIÓN MÉDICA</p><h2>Atención de confianza, cerca de ti.</h2><p>Encuentra la especialidad que necesitas y reserva tu consulta.</p><button class="btn primary landing-cta" data-pagina="reservar">Sacar una cita <span aria-hidden="true">→</span></button></div></section>`;
 }
 
 const campo = (nombre, texto, atributos) =>
@@ -348,10 +349,13 @@ async function mostrar() {
   if (pagina === estado.pagina) pintar();
 }
 
+// El inicio es /paciente, sin nada más; las demás páginas agregan su nombre, por ejemplo /paciente#citas.
+const direccion = (pagina) => (pagina === "inicio" ? RUTA : `${RUTA}#${pagina}`);
+
 function irA(pagina) {
   if (pagina === "reservar" && estado.reserva.paso === 4) estado.reserva = reservaVacia();
-  if (location.hash.slice(1) === pagina) abrirPagina();
-  else location.hash = pagina;
+  if (location.pathname + location.hash !== direccion(pagina)) history.pushState(null, "", direccion(pagina));
+  abrirPagina();
 }
 
 function abrirPagina() {
@@ -563,4 +567,6 @@ setInterval(() => {
 }, 7000);
 
 localStorage.removeItem("sira_portal_demo");
+// Los enlaces antiguos a /paciente/index.html quedan con la dirección corta.
+history.replaceState(null, "", direccion(PAGINAS[location.hash.slice(1)] ? location.hash.slice(1) : "inicio"));
 abrirPagina();
