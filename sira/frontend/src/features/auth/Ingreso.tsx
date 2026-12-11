@@ -102,6 +102,7 @@ export default function Ingreso() {
             </div>
           </details>
         )}
+        <a href="/paciente/index.html" className="mt-4 block border border-slate-300 px-3 py-2 text-center text-sm font-semibold text-sira-900 hover:bg-sira-50">Portal para pacientes</a>
       </div>
     </main>
   );
