@@ -46,6 +46,7 @@ class Paciente(Base):
     id_convenio: Mapped[int] = mapped_column(ForeignKey("convenios.id_convenio"))
     antecedentes_medicos: Mapped[str | None] = mapped_column(Text)
     alergias: Mapped[str | None] = mapped_column(Text)
+    id_usuario: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id_usuario"), unique=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     creado_en: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: tiempo.ahora(), server_default=func.current_timestamp()

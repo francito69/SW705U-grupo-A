@@ -11,6 +11,7 @@ from backend.modulos.auditoria import service as auditoria
 from backend.modulos.hce import service as hce
 from backend.modulos.laboratorio import almacen
 from backend.modulos.laboratorio import service as laboratorio
+from backend.modulos.laboratorio.models import OrdenExamen
 from backend.modulos.laboratorio.schemas import ExamenSalida, OrdenSalida
 from backend.modulos.notificaciones import service as notificaciones
 from backend.modulos.seguridad.dependencias import Contexto, requiere_roles
@@ -88,9 +89,7 @@ def registrar_resultado(
     return composicion.ordenes_salida(db, [orden])[0]
 
 
-@router.get("/ordenes/{id_orden}/resultado/archivo", summary="Descargar el archivo privado del resultado")
-def descargar_resultado(id_orden: int, ctx: Contexto = Depends(ARCHIVO), db: Session = Depends(get_db)):
-    orden = laboratorio.obtener_orden(db, id_orden)
+def respuesta_archivo(db: Session, ctx: Contexto, orden: OrdenExamen) -> Response:
     if orden.resultado is None:
         raise NoEncontrado("La orden todavía no tiene resultado")
     if hce.obtener_atencion(db, orden.id_atencion).anulado:
@@ -100,3 +99,8 @@ def descargar_resultado(id_orden: int, ctx: Contexto = Depends(ARCHIVO), db: Ses
     db.commit()
     nombre = f"{orden.codigo_orden}.{'pdf' if tipo == 'application/pdf' else 'jpg'}"
     return Response(contenido, media_type=tipo, headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+@router.get("/ordenes/{id_orden}/resultado/archivo", summary="Descargar el archivo privado del resultado")
+def descargar_resultado(id_orden: int, ctx: Contexto = Depends(ARCHIVO), db: Session = Depends(get_db)):
+    return respuesta_archivo(db, ctx, laboratorio.obtener_orden(db, id_orden))

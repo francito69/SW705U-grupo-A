@@ -33,7 +33,7 @@ export default function Pacientes() {
   return (
     <>
       <EncabezadoPagina titulo="Pacientes" subtitulo="Búsqueda por documento o nombre">
-        <Entrada value={q} onChange={(e) => setQ(e.target.value)} placeholder="DNI o apellidos" aria-label="Buscar paciente" />
+        <Entrada className="min-w-0 sm:w-72" value={q} onChange={(e) => setQ(e.target.value)} placeholder="DNI o apellidos" aria-label="Buscar paciente" />
         {usuario?.rol === "ADMISION" && (
           <Boton icono={UserPlus} onClick={() => setNuevo(true)}>
             Registrar

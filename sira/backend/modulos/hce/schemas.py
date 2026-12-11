@@ -30,7 +30,7 @@ def _texto(valor):
     return valor
 
 
-class _Filiacion(BaseModel):
+class Filiacion(BaseModel):
     @field_validator("nombres", "apellido_paterno", "apellido_materno", "direccion", "email", mode="before", check_fields=False)
     @classmethod
     def _limpiar(cls, valor):
@@ -58,18 +58,9 @@ class _Filiacion(BaseModel):
         return valor
 
 
-class PacienteCrear(_Filiacion):
+class Documento(BaseModel):
     tipo_documento: TipoDocumento
     numero_documento: str
-    nombres: str = Field(min_length=2, max_length=100)
-    apellido_paterno: str = Field(min_length=1, max_length=60)
-    apellido_materno: str = Field(min_length=1, max_length=60)
-    fecha_nacimiento: date
-    sexo: Literal["M", "F"]
-    telefono: str
-    email: EmailStr | None = None
-    direccion: str | None = Field(default=None, max_length=200)
-    id_convenio: int
 
     @field_validator("numero_documento", mode="before")
     @classmethod
@@ -84,7 +75,19 @@ class PacienteCrear(_Filiacion):
         return self
 
 
-class PacienteActualizar(_Filiacion):
+class PacienteCrear(Filiacion, Documento):
+    nombres: str = Field(min_length=2, max_length=100)
+    apellido_paterno: str = Field(min_length=1, max_length=60)
+    apellido_materno: str = Field(min_length=1, max_length=60)
+    fecha_nacimiento: date
+    sexo: Literal["M", "F"]
+    telefono: str
+    email: EmailStr | None = None
+    direccion: str | None = Field(default=None, max_length=200)
+    id_convenio: int
+
+
+class PacienteActualizar(Filiacion):
     nombres: str | None = Field(default=None, min_length=2, max_length=100)
     apellido_paterno: str | None = Field(default=None, min_length=1, max_length=60)
     apellido_materno: str | None = Field(default=None, min_length=1, max_length=60)

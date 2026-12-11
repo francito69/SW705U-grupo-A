@@ -115,4 +115,6 @@ docker run --rm -p 8000:8000 sira-demo   # aplicación en http://localhost:8000
 
 `render.yaml` describe el mismo contenedor como servicio de demostración en Render. La base de datos de la demostración se reinicia en cada despliegue.
 
-Las cuentas de demostración se listan en `GET /api/v1/auth/demo`. Todos los datos son ficticios.
+El portal del paciente está en `/paciente/index.html`.
+
+Las cuentas de demostración, del personal y de pacientes, se listan en `GET /api/v1/auth/demo`. Todos los datos son ficticios.

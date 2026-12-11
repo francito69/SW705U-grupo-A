@@ -63,13 +63,15 @@ export default function Consultas() {
                     </Insignia>
                   ))}
                 </td>
-                <td className="flex flex-wrap items-center gap-2">
-                  <Boton tamano="sm" onClick={() => setAbierta(p)}>
-                    Atender
-                  </Boton>
-                  <Link className="font-semibold text-sira-700" to={`/historia/${p.idPaciente}`}>
-                    Historia
-                  </Link>
+                <td>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Boton tamano="sm" onClick={() => setAbierta(p)}>
+                      Atender
+                    </Boton>
+                    <Link className="font-semibold text-sira-700" to={`/historia/${p.idPaciente}`}>
+                      Historia
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ))}

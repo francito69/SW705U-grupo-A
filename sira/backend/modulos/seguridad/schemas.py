@@ -34,6 +34,12 @@ class CuentaDemo(BaseModel):
     descripcion: str
 
 
+class PacienteDemo(BaseModel):
+    numero_documento: str
+    nombre: str
+
+
 class CuentasDemo(BaseModel):
     password: str
     cuentas: list[CuentaDemo]
+    pacientes: list[PacienteDemo] = Field(description="DNI con acceso al portal del paciente")

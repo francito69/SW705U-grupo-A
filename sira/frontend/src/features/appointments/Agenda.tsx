@@ -1,30 +1,50 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, CalendarPlus } from "lucide-react";
+import { CalendarDays, CalendarPlus, Globe } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "../../components/Modal";
-import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, EstadoCitaInsignia, Selector, Tarjeta, TituloTarjeta, Vacio } from "../../components/ui";
-import { hora, hoyISO } from "../../services/formato";
+import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, EstadoCitaInsignia, Insignia, Selector, Tarjeta, TituloTarjeta, Vacio } from "../../components/ui";
+import { cantidad, fechaCorta, hora, hoyISO } from "../../services/formato";
 import { catalogos, citas } from "../../services/recursos";
 import type { Cita, Paciente } from "../../services/tipos";
 import { SelectorPaciente } from "../common/SelectorPaciente";
 import { Tabla } from "../common/Tabla";
 import { useAccion } from "../common/useAccion";
 
+// Las reservas del portal llegan sin que admisión haga nada: la agenda se refresca sola y al volver a la pestaña.
+const EN_VIVO = { refetchInterval: 15_000, refetchOnWindowFocus: "always" } as const;
+
 export default function Agenda() {
   const [fecha, setFecha] = useState(hoyISO());
   const [reservando, setReservando] = useState(false);
   const [cancelando, setCancelando] = useState<Cita | null>(null);
-  const lista = useQuery({ queryKey: ["citas", fecha], queryFn: () => citas.listar({ fecha }) });
+  const [viendoPortal, setViendoPortal] = useState(false);
+  const lista = useQuery({ queryKey: ["citas", fecha], queryFn: () => citas.listar({ fecha }), ...EN_VIVO });
+  const portal = useQuery({
+    queryKey: ["citas", "portal"],
+    queryFn: () => citas.listar({ desde: hoyISO(), estado: "CONFIRMADA", canal: "PORTAL_WEB" }),
+    ...EN_VIVO,
+  });
   const llegada = useAccion(citas.llegada, "Llegada registrada");
   const falta = useAccion(citas.inasistencia, "Inasistencia registrada");
   return (
     <>
       <EncabezadoPagina titulo="Agenda" subtitulo="Citas del día">
-        <Entrada type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} aria-label="Fecha" />
+        <Entrada className="min-w-0 sm:w-44" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} aria-label="Fecha" />
         <Boton icono={CalendarPlus} onClick={() => setReservando(true)}>
           Nueva cita
         </Boton>
       </EncabezadoPagina>
+      {!!portal.data?.length && (
+        <Tarjeta className="mb-4 flex flex-wrap items-center gap-3 px-4 py-2.5">
+          <Globe className="size-4.5 text-sira-900" />
+          <p className="flex-1 text-sm text-slate-800">
+            <strong>{cantidad(portal.data.length, "reserva próxima", "reservas próximas")}</strong> desde el portal del paciente
+          </p>
+          <Boton tamano="sm" variante="secundario" onClick={() => setViendoPortal(true)}>
+            Ver reservas
+          </Boton>
+        </Tarjeta>
+      )}
       <Tarjeta>
         {lista.isLoading ? (
           <Cargando />
@@ -35,15 +55,20 @@ export default function Agenda() {
             {lista.data.map((c) => (
               <tr key={c.id_cita}>
                 <td>{hora(c.fecha_hora_inicio)}</td>
-                <td>{c.paciente.nombre_completo}</td>
+                <td>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {c.paciente.nombre_completo}
+                    {c.canal_agendamiento === "PORTAL_WEB" && <Insignia tono="violeta">Portal web</Insignia>}
+                  </div>
+                </td>
                 <td>{c.medico.nombre_completo}</td>
                 <td>{c.consultorio.numero}</td>
                 <td>
                   <EstadoCitaInsignia estado={c.estado} />
                 </td>
-                <td className="flex flex-wrap gap-1">
+                <td>
                   {c.estado === "CONFIRMADA" && (
-                    <>
+                    <div className="flex flex-wrap gap-1">
                       <Boton tamano="sm" variante="exito" onClick={() => llegada.mutate(c.id_cita)}>
                         Llegó
                       </Boton>
@@ -53,7 +78,7 @@ export default function Agenda() {
                       <Boton tamano="sm" variante="peligro" onClick={() => setCancelando(c)}>
                         Cancelar
                       </Boton>
-                    </>
+                    </div>
                   )}
                 </td>
               </tr>
@@ -63,7 +88,43 @@ export default function Agenda() {
       </Tarjeta>
       {reservando && <Reserva inicial={fecha} onCerrar={() => setReservando(false)} />}
       {cancelando && <Cancelacion cita={cancelando} onCerrar={() => setCancelando(null)} />}
+      {viendoPortal && (
+        <ReservasPortal
+          reservas={portal.data ?? []}
+          onVerDia={(dia) => {
+            setFecha(dia);
+            setViendoPortal(false);
+          }}
+          onCerrar={() => setViendoPortal(false)}
+        />
+      )}
     </>
+  );
+}
+
+function ReservasPortal({ reservas, onVerDia, onCerrar }: { reservas: Cita[]; onVerDia: (dia: string) => void; onCerrar: () => void }) {
+  return (
+    <Modal abierto titulo="Reservas del portal del paciente" onCerrar={onCerrar} ancho="2xl">
+      <Tabla columnas={["Fecha", "Hora", "Paciente", "Médico", "Consultorio", "Agenda"]}>
+        {reservas.map((c) => (
+          <tr key={c.id_cita}>
+            <td>{fechaCorta(c.fecha_hora_inicio)}</td>
+            <td>{hora(c.fecha_hora_inicio)}</td>
+            <td>{c.paciente.nombre_completo}</td>
+            <td>
+              {c.medico.nombre_completo}
+              <span className="block text-xs text-slate-500">{c.medico.especialidad}</span>
+            </td>
+            <td>{c.consultorio.numero}</td>
+            <td>
+              <Boton tamano="sm" variante="secundario" onClick={() => onVerDia(c.fecha_hora_inicio.slice(0, 10))}>
+                Ver día
+              </Boton>
+            </td>
+          </tr>
+        ))}
+      </Tabla>
+    </Modal>
   );
 }
 

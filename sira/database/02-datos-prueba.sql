@@ -13,7 +13,8 @@ INSERT INTO roles (nombre, descripcion) VALUES
     ('LABORATORIO',   'Procesamiento de órdenes y carga de resultados'),
     ('CAJA',          'Liquidación, comprobantes y glosas'),
     ('GERENCIA',      'Indicadores de gestión y anulaciones clínicas'),
-    ('ADMINISTRADOR', 'Gestión de usuarios y roles');
+    ('ADMINISTRADOR', 'Gestión de usuarios y roles'),
+    ('PACIENTE',      'Portal del paciente: citas, resultados e historial propios');
 
 INSERT INTO usuarios (username, password_hash, email, id_rol) VALUES
     ('admision.rquispe', '$2b$12$EyzsSVPxLw0BHgM/beNoye7X7N8.Yb3ZpKFki8AZf4zGAHR3EH70a', 'rquispe@sanrafael.test',  1),

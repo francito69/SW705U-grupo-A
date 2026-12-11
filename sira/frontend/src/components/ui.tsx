@@ -185,7 +185,7 @@ export function EncabezadoPagina({ titulo, subtitulo, children }: { titulo: stri
         <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{titulo}</h1>
         {subtitulo && <p className="mt-1 text-sm text-slate-500">{subtitulo}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className="flex w-full items-center gap-2 sm:w-auto">{children}</div>}
     </div>
   );
 }
