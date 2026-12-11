@@ -462,9 +462,11 @@ const ACCIONES = {
     Object.assign(estado, { formulario: estado.formulario === "acceso" ? "ingreso" : "acceso", error: "" });
     pintar();
   },
+  // Vuelve al ingreso de SIRA; antes borra los datos de la pantalla por si se presiona "atrás".
   salir() {
     cerrarSesion();
-    irA("inicio");
+    pintar();
+    location.assign("/");
   },
   reintentar() {
     estado.error = "";
