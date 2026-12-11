@@ -4,9 +4,8 @@ import os
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import modulos  # noqa: F401  (registra todos los modelos)
@@ -66,14 +65,18 @@ def salud():
 
 if FRONTEND.is_dir():
     app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
+    estaticos = StaticFiles(directory=FRONTEND)
 
     @app.get("/{ruta:path}", include_in_schema=False)
-    def frontend(ruta: str):
+    def frontend(ruta: str, request: Request):
         if ruta.startswith(("api/", "docs", "redoc", "openapi.json")):
             raise HTTPException(status_code=404, detail="Recurso no encontrado")
         archivo = FRONTEND / ruta
         if ruta and archivo.is_dir():
             archivo = archivo / "index.html"
-        if ruta and archivo.is_file() and FRONTEND in archivo.resolve().parents:
-            return FileResponse(archivo)
-        return FileResponse(FRONTEND / "index.html")
+        if not (ruta and archivo.is_file() and FRONTEND in archivo.resolve().parents):
+            archivo = FRONTEND / "index.html"
+        # El navegador confirma la versión en cada visita y no mezcla archivos de dos despliegues.
+        respuesta = estaticos.file_response(archivo, archivo.stat(), request.scope)
+        respuesta.headers["Cache-Control"] = "no-cache"
+        return respuesta
