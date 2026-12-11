@@ -15,6 +15,7 @@ from backend.modulos.seguridad.schemas import (
     CuentasDemo,
     LoginEntrada,
     MedicoSesion,
+    PacienteDemo,
     TokenSalida,
     UsuarioSesion,
 )
@@ -40,6 +41,14 @@ def usuario_sesion(db: Session, usuario: Usuario) -> UsuarioSesion:
     )
 
 
+def abrir_sesion(db: Session, usuario: Usuario) -> TokenSalida:
+    return TokenSalida(
+        access_token=seguridad.crear_token(usuario),
+        expira_en=config.token_minutos * 60,
+        usuario=usuario_sesion(db, usuario),
+    )
+
+
 @router.post(
     "/login",
     response_model=TokenSalida,
@@ -48,7 +57,8 @@ def usuario_sesion(db: Session, usuario: Usuario) -> UsuarioSesion:
 )
 def login(datos: LoginEntrada, request: Request, db: Session = Depends(get_db)):
     usuario = seguridad.buscar_por_username(db, datos.username)
-    if usuario is None or not seguridad.verificar_password(datos.password, usuario.password_hash):
+    huella = usuario.password_hash if usuario else seguridad.huella_ficticia()
+    if not seguridad.verificar_password(datos.password, huella) or usuario is None:
         if usuario is not None:
             auditoria.registrar(
                 db,
@@ -62,11 +72,7 @@ def login(datos: LoginEntrada, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
     if not usuario.activo:
         raise Prohibido("El usuario está inactivo")
-    return TokenSalida(
-        access_token=seguridad.crear_token(usuario),
-        expira_en=config.token_minutos * 60,
-        usuario=usuario_sesion(db, usuario),
-    )
+    return abrir_sesion(db, usuario)
 
 
 @router.get("/me", response_model=UsuarioSesion, summary="Datos del usuario autenticado")
@@ -86,4 +92,5 @@ def cuentas_demo():
     return CuentasDemo(
         password=seed.PASSWORD_DEMO,
         cuentas=[CuentaDemo(username=u, rol=r, descripcion=d) for u, r, d in seed.CUENTAS_DEMO],
+        pacientes=[PacienteDemo(numero_documento=n, nombre=p) for n, p in seed.pacientes_portal()],
     )

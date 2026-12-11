@@ -9,7 +9,7 @@ CREATE TABLE roles (
     id_rol      SERIAL       PRIMARY KEY,
     nombre      VARCHAR(30)  NOT NULL UNIQUE
                 CHECK (nombre IN ('ADMISION', 'MEDICO', 'ENFERMERA', 'LABORATORIO',
-                                  'CAJA', 'GERENCIA', 'ADMINISTRADOR')),
+                                  'CAJA', 'GERENCIA', 'ADMINISTRADOR', 'PACIENTE')),
     descripcion VARCHAR(150)
 );
 
@@ -51,6 +51,7 @@ CREATE TABLE pacientes (
     id_convenio          INT          NOT NULL REFERENCES convenios (id_convenio),
     antecedentes_medicos TEXT,
     alergias             TEXT,
+    id_usuario           INT          UNIQUE REFERENCES usuarios (id_usuario),
     activo               BOOLEAN      NOT NULL DEFAULT TRUE,
     creado_en            TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_paciente_documento UNIQUE (tipo_documento, numero_documento)

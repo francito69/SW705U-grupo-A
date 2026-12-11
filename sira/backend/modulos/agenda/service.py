@@ -270,6 +270,7 @@ def listar_citas(
     id_medico: int | None = None,
     estado: str | None = None,
     id_paciente: int | None = None,
+    canal: str | None = None,
     limite: int = 500,
 ) -> list[Cita]:
     consulta = select(Cita)
@@ -290,6 +291,8 @@ def listar_citas(
         consulta = consulta.where(Cita.estado == estado)
     if id_paciente:
         consulta = consulta.where(Cita.id_paciente == id_paciente)
+    if canal:
+        consulta = consulta.where(Cita.canal_agendamiento == canal)
     if id_paciente and not (fecha or desde or hasta):
         consulta = consulta.order_by(Cita.fecha_hora_inicio.desc(), Cita.id_cita.desc())
     else:

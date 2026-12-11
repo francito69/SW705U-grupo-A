@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.core import tiempo
 from backend.database import Base
 
-ROLES = ("ADMISION", "MEDICO", "ENFERMERA", "LABORATORIO", "CAJA", "GERENCIA", "ADMINISTRADOR")
+ROLES = ("ADMISION", "MEDICO", "ENFERMERA", "LABORATORIO", "CAJA", "GERENCIA", "ADMINISTRADOR", "PACIENTE")
 
 
 class Rol(Base):
@@ -14,7 +14,7 @@ class Rol(Base):
     __table_args__ = (
         CheckConstraint(
             "nombre IN ('ADMISION', 'MEDICO', 'ENFERMERA', 'LABORATORIO', "
-            "'CAJA', 'GERENCIA', 'ADMINISTRADOR')",
+            "'CAJA', 'GERENCIA', 'ADMINISTRADOR', 'PACIENTE')",
             name="ck_roles_nombre",
         ),
     )

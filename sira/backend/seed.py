@@ -29,6 +29,7 @@ from backend.modulos.hce.models import (
 from backend.modulos.laboratorio import almacen
 from backend.modulos.laboratorio.models import OrdenExamen, Resultado
 from backend.modulos.notificaciones.models import OutboxNotificacion
+from backend.modulos.portal.service import vincular_usuario
 from backend.modulos.seguridad.models import Rol, Usuario
 from backend.modulos.seguridad.service import hash_password
 
@@ -42,6 +43,7 @@ ROLES = (
     ("CAJA", "Liquidación, comprobantes y glosas"),
     ("GERENCIA", "Indicadores de gestión y anulaciones clínicas"),
     ("ADMINISTRADOR", "Gestión de usuarios y roles"),
+    ("PACIENTE", "Portal del paciente: citas, resultados e historial propios"),
 )
 
 CONVENIOS_FICTICIOS = (
@@ -191,6 +193,14 @@ PACIENTES = (
     ("DNI", "42197536", "Pedro Pablo", "Huerta", "Vargas", "1968-10-27", "M", "987650018", "pedro.huerta@correo.test", "Av. Canadá 3150, San Borja", "SOAT", "Contusión lumbar por accidente de tránsito (SOAT)", None),
 )
 
+# DNI de los pacientes que ya crearon su acceso al portal.
+PORTAL_DEMO = ("45892014", "40517823", "73019458")
+
+
+def pacientes_portal() -> list[tuple[str, str]]:
+    """Documento y nombre de las cuentas de demostración del portal."""
+    return [(p[1], f"{p[2]} {p[3]}") for p in PACIENTES if p[1] in PORTAL_DEMO]
+
 
 def _ts(texto: str) -> datetime:
     return datetime.fromisoformat(texto)
@@ -305,6 +315,9 @@ class _Demo:
             db.add(paciente)
             self.pacientes.append(paciente)
         db.flush()
+        for paciente in self.pacientes:
+            if paciente.numero_documento in PORTAL_DEMO:
+                vincular_usuario(db, paciente, clave)
 
     def p(self, numero: int) -> Paciente:
         return self.pacientes[numero - 1]
@@ -677,7 +690,17 @@ def _bitacora_script(d: _Demo) -> None:
 
 
 # PDF mínimo ficticio para el resultado de demostración.
-PDF_DEMO = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
+PDF_DEMO = b"""%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj
+4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+5 0 obj<</Length 120>>stream
+BT /F1 18 Tf 60 770 Td (Clinica San Rafael) Tj /F1 12 Tf 0 -30 Td (Hemograma dentro de los valores de referencia.) Tj ET
+endstream endobj
+trailer<</Root 1 0 R>>
+%%EOF
+"""
 
 
 def _laboratorio_demo(d: _Demo) -> None:

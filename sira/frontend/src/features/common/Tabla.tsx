@@ -13,7 +13,7 @@ export function Tabla({ columnas, children }: { columnas: string[]; children: Re
             ))}
           </tr>
         </thead>
-        <tbody className="[&_td]:border [&_td]:border-slate-300 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top">{children}</tbody>
+        <tbody className="[&_td]:border [&_td]:border-slate-300 [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle">{children}</tbody>
       </table>
     </div>
   );

@@ -70,6 +70,7 @@ export interface FiltroCitas {
   estado?: EstadoCita;
   id_medico?: number;
   id_paciente?: number;
+  canal?: "PORTAL_WEB";
 }
 
 export const citas = {

@@ -8,6 +8,7 @@ from backend.core.errores import NoEncontrado
 from backend.database import get_db
 from backend.modulos.agenda import service as agenda
 from backend.modulos.agenda.schemas import (
+    Canal,
     CitaCancelar,
     CitaCrear,
     CitaReprogramar,
@@ -108,6 +109,7 @@ def listar_citas(
     id_medico: int | None = None,
     estado: str | None = Query(default=None, pattern="^(" + "|".join(ESTADOS_CITA) + ")$"),
     id_paciente: int | None = None,
+    canal: Canal | None = None,
     ctx: Contexto = Depends(requiere_roles(*LECTURA_CITAS)),
     db: Session = Depends(get_db),
 ):
@@ -116,7 +118,14 @@ def listar_citas(
     if not any((fecha, desde, hasta, id_paciente)):
         fecha = tiempo.hoy()
     citas = agenda.listar_citas(
-        db, fecha=fecha, desde=desde, hasta=hasta, id_medico=id_medico, estado=estado, id_paciente=id_paciente
+        db,
+        fecha=fecha,
+        desde=desde,
+        hasta=hasta,
+        id_medico=id_medico,
+        estado=estado,
+        id_paciente=id_paciente,
+        canal=canal,
     )
     return composicion.citas_salida(db, citas, ctx.es_clinico)
 

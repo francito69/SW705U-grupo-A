@@ -1,6 +1,8 @@
 """T1 - Hash de contraseñas (bcrypt) y tokens JWT firmados con HMAC-SHA256."""
 
+import secrets
 from datetime import datetime, timedelta, timezone
+from functools import cache
 
 import bcrypt
 import jwt
@@ -24,6 +26,12 @@ def verificar_password(password: str, password_hash: str) -> bool:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("ascii"))
     except ValueError:
         return False
+
+
+@cache
+def huella_ficticia() -> str:
+    """Iguala el tiempo de respuesta del login cuando el usuario no existe, para no revelar quién es paciente."""
+    return hash_password(secrets.token_hex(16))
 
 
 def crear_token(usuario: Usuario) -> str:
